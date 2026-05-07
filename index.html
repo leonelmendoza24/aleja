@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carta Animada con Flores</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Flores en las esquinas */
+        .flowers {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .flowers.show {
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        .top-left { top: 20px; left: 20px; }
+        .top-right { top: 20px; right: 20px; }
+        .bottom-left { bottom: 20px; left: 20px; }
+        .bottom-right { bottom: 20px; right: 20px; }
+
+        .flower {
+            margin: 10px;
+        }
+
+        .flower.bloom {
+            animation: bloom 0.8s ease-out forwards;
+        }
+
+        /* Girasol */
+        .sunflower {
+            position: relative;
+            width: 50px;
+            height: 50px;
+        }
+
+        .sunflower-center {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: #fbbf24;
+            border-radius: 50%;
+        }
+
+        .sunflower-inner {
+            position: absolute;
+            width: 60%;
+            height: 60%;
+            background-color: #92400e;
+            border-radius: 50%;
+            top: 20%;
+            left: 20%;
+        }
+
+        .petal {
+            position: absolute;
+            width: 12px;
+            height: 20px;
+            background-color: #fcd34d;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+        }
+
+        .petal:nth-child(3) { transform: translate(-50%, -50%) rotate(0deg) translateY(-25px); }
+        .petal:nth-child(4) { transform: translate(-50%, -50%) rotate(45deg) translateY(-25px); }
+        .petal:nth-child(5) { transform: translate(-50%, -50%) rotate(90deg) translateY(-25px); }
+        .petal:nth-child(6) { transform: translate(-50%, -50%) rotate(135deg) translateY(-25px); }
+        .petal:nth-child(7) { transform: translate(-50%, -50%) rotate(180deg) translateY(-25px); }
+        .petal:nth-child(8) { transform: translate(-50%, -50%) rotate(225deg) translateY(-25px); }
+        .petal:nth-child(9) { transform: translate(-50%, -50%) rotate(270deg) translateY(-25px); }
+        .petal:nth-child(10) { transform: translate(-50%, -50%) rotate(315deg) translateY(-25px); }
+
+        /* Tulipán */
+        .tulip {
+            position: relative;
+            width: 40px;
+            height: 60px;
+        }
+
+        .tulip-stem {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 4px;
+            height: 35px;
+            background-color: #059669;
+            transform: translateX(-50%);
+        }
+
+        .tulip-petals {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 4px;
+        }
+
+        .tulip-petal {
+            width: 16px;
+            height: 30px;
+            border-radius: 50% 50% 0 0;
+        }
+
+        .pink { background-color: #ec4899; }
+        .pink-light { background-color: #f9a8d4; }
+        .red { background-color: #ef4444; }
+        .red-light { background-color: #fca5a5; }
+        .purple { background-color: #a855f7; }
+        .purple-light { background-color: #d8b4fe; }
+        .yellow { background-color: #eab308; }
+        .yellow-light { background-color: #fde047; }
+
+        /* Sobre */
+        .envelope-wrapper {
+            position: relative;
+            z-index: 10;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-wrapper:hover:not(.opened) {
+            transform: scale(1.05);
+        }
+
+        .envelope-wrapper.opened {
+            transform: scale(0.9);
+            animation: none; /* detener latido al abrir */
+        }
+
+        .envelope-wrapper:not(.opened) {
+            animation: envelopeBeat 1.4s ease-in-out infinite;
+            transform-origin: center center;
+        }
+
+        .envelope {
+            position: relative;
+            width: 350px;
+            height: 220px;
+        }
+
+        @keyframes envelopeBeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.03); }
+            50% { transform: scale(0.98); }
+            75% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .envelope-body {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: #2563eb;
+            border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #1e40af;
+            border-radius: 8px;
+            clip-path: polygon(0 0, 50% 40%, 100% 0);
+            transform-origin: top;
+            transition: transform 1s ease;
+        }
+
+        .envelope-flap.open {
+            transform: rotateX(-180deg);
+        }
+
+        .envelope-triangle {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #3b82f6;
+            clip-path: polygon(0 0, 50% 40%, 100% 0);
+        }
+
+        /* Carta */
+        .letter {
+            position: absolute;
+            left: 50%;
+            bottom: 100%;
+            transform: translate(-50%, 100%);
+            width: 300px; /* un poco más compacta */
+            max-width: 90vw;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            padding: 20px; /* menos padding para compactar */
+            opacity: 0;
+            z-index: 50; /* sobreponerse al sobre */
+            max-height: 70vh; /* limitar altura y permitir scroll si hace falta */
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .letter.show {
+            animation: slideUp 1s ease-out forwards;
+        }
+
+        .letter h2 {
+            font-size: 18px; /* más pequeño */
+            color: #1f2937;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .letter p {
+            color: #4b5563;
+            line-height: 1.45; /* compactar líneas */
+            text-align: center;
+            margin-bottom: 12px;
+            white-space: pre-wrap; /* conservar saltos de línea del mensaje */
+            font-size: 14px; /* tamaño de texto reducido para compactar */
+        }
+
+        .letter .signature {
+            text-align: right;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        @keyframes bloom {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translate(-50%, 100%);
+                opacity: 0;
+            }
+                to {
+                    /* Finalizar mucho más abajo para que la carta quede visible y baja */
+                    transform: translate(-50%, 40%);
+                    opacity: 1;
+                }
+        }
+
+        /* Animación pulse eliminada (no usada) */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Flores esquina superior izquierda -->
+        <div class="flowers top-left" id="flowers-tl">
+            <div class="flower">
+                <div class="sunflower">
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="sunflower-center"></div>
+                    <div class="sunflower-inner"></div>
+                </div>
+            </div>
+            <div class="flower">
+                <div class="tulip">
+                    <div class="tulip-stem"></div>
+                    <div class="tulip-petals">
+                        <div class="tulip-petal pink"></div>
+                        <div class="tulip-petal pink-light"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="flower">
+                <div class="sunflower">
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="sunflower-center"></div>
+                    <div class="sunflower-inner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flores esquina superior derecha -->
+        <div class="flowers top-right" id="flowers-tr">
+            <div class="flower">
+                <div class="tulip">
+                    <div class="tulip-stem"></div>
+                    <div class="tulip-petals">
+                        <div class="tulip-petal red"></div>
+                        <div class="tulip-petal red-light"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="flower">
+                <div class="sunflower">
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="sunflower-center"></div>
+                    <div class="sunflower-inner"></div>
+                </div>
+            </div>
+            <div class="flower">
+                <div class="tulip">
+                    <div class="tulip-stem"></div>
+                    <div class="tulip-petals">
+                        <div class="tulip-petal purple"></div>
+                        <div class="tulip-petal purple-light"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flores esquina inferior izquierda -->
+        <div class="flowers bottom-left" id="flowers-bl">
+            <div class="flower">
+                <div class="tulip">
+                    <div class="tulip-stem"></div>
+                    <div class="tulip-petals">
+                        <div class="tulip-petal yellow"></div>
+                        <div class="tulip-petal yellow-light"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="flower">
+                <div class="sunflower">
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="sunflower-center"></div>
+                    <div class="sunflower-inner"></div>
+                </div>
+            </div>
+            <div class="flower">
+                <div class="tulip">
+                    <div class="tulip-stem"></div>
+                    <div class="tulip-petals">
+                        <div class="tulip-petal pink"></div>
+                        <div class="tulip-petal pink-light"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flores esquina inferior derecha -->
+        <div class="flowers bottom-right" id="flowers-br">
+            <div class="flower">
+                <div class="sunflower">
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="sunflower-center"></div>
+                    <div class="sunflower-inner"></div>
+                </div>
+            </div>
+            <div class="flower">
+                <div class="tulip">
+                    <div class="tulip-stem"></div>
+                    <div class="tulip-petals">
+                        <div class="tulip-petal red"></div>
+                        <div class="tulip-petal red-light"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="flower">
+                <div class="sunflower">
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="sunflower-center"></div>
+                    <div class="sunflower-inner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sobre y Carta -->
+        <div class="envelope-wrapper" id="envelope-wrapper">
+            <div class="letter" id="letter">
+                <h2>¡Para alejandra!</h2>
+                    <p>
+    holaap  aleja
+
+    Hay cosas que no sé cómo decir, por eso recurro a este medio. Tienes una forma de ser que simplemente me encanta,
+A veces me quedo pensando en lo mucho que siento por ti. en lo bonito que fue cada momento contigo, en lo bien que me hacias sentir solo con una mirada o un mensaje tuyo. No necesitaba grandes cosas para ser feliz, porque con tu amor lo tenia todo.
+
+Amo tu sonrisa. El como me abrazabas, y todo lo que eres. Me encanta cómo haces que las cosas simples se vuelvan especiales cómo con solo una palabra podias cambiar mi estado de ánimo, y cómo logras que mi corazón se acelere solo con recordarte.
+
+Te amo con todo mi corazón, más de lo que las palabras pueden decir, más de lo que cualquier carta puede expresar. Gracias por ser tú, y aunque ahora no estemos juntos gracias por haberme amado
+
+    
+                </p>
+                <div class="signature"></div>
+            </div>
+
+            <div class="envelope">
+                <div class="envelope-body"></div>
+                <div class="envelope-flap" id="flap"></div>
+                <div class="envelope-triangle"></div>
+                <!-- icono de carta eliminado -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isOpen = false;
+
+        document.getElementById('envelope-wrapper').addEventListener('click', function() {
+            if (!isOpen) {
+                isOpen = true;
+
+                // Abrir sobre
+                document.getElementById('flap').classList.add('open');
+                // icono eliminado previamente; no es necesario ocultarlo
+                this.classList.add('opened');
+
+                // Mostrar carta
+                setTimeout(() => {
+                    document.getElementById('letter').classList.add('show');
+                }, 300);
+
+                // Mostrar flores
+                setTimeout(() => {
+                    const flowerGroups = ['flowers-tl', 'flowers-tr', 'flowers-bl', 'flowers-br'];
+                    flowerGroups.forEach(groupId => {
+                        const group = document.getElementById(groupId);
+                        group.classList.add('show');
+
+                        const flowers = group.querySelectorAll('.flower');
+                        flowers.forEach((flower, index) => {
+                            setTimeout(() => {
+                                flower.classList.add('bloom');
+                            }, index * 200);
+                        });
+                    });
+                }, 500);
+            }
+        });
+    </script>
+</body>
+</html>
